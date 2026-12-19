@@ -60,12 +60,14 @@ textarea{resize:vertical}
 .bd.sb{background:#2c2542;color:#cbb8ff}
 .bd.sh{background:#1f3328;color:#9fe0b8}
 .sec{font:700 13px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 10px}
-.asset{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr 280px;gap:12px;align-items:start}
+.asset{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
 .asset h4{margin:0;font-size:14px}
 .asset .req{font-size:10.5px;color:var(--acc);margin-left:6px;text-transform:uppercase}
 .asset .opt{font-size:10.5px;color:var(--mut);margin-left:6px;text-transform:uppercase}
 .asset p{margin:3px 0 0;color:var(--mut);font-size:12.5px}
-.asset .ctl{display:flex;flex-direction:column;gap:6px}
+.asset .spec{margin-top:6px;font-size:12.5px;color:#d6d7dc}
+.asset .spec b{color:var(--mut);font-weight:600}
+.asset .mk{display:inline-block;margin-top:6px;font-size:11px;color:#9fe0b8;background:#1f3328;border-radius:8px;padding:1px 8px}
 .seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg span{flex:1;text-align:center;padding:5px 4px;font-size:12px;cursor:pointer;color:var(--mut);background:var(--p2)}
 .seg span.on{background:var(--acc);color:#fff}
@@ -88,7 +90,7 @@ pre.out{background:#0b0c0f;border:1px solid var(--line);border-radius:10px;paddi
 .prev img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:8px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:9px 18px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
 .toast.on{opacity:1}
-@media (max-width:860px){.two,.asset{grid-template-columns:1fr}.wrap{padding:16px}}
+@media (max-width:860px){.two{grid-template-columns:1fr}.wrap{padding:16px}}
 </style>
 </head>
 <body>
@@ -130,7 +132,6 @@ pre.out{background:#0b0c0f;border:1px solid var(--line);border-radius:10px;paddi
     <h2>3 · Aset yang dibutuhkan</h2>
     <p class="lead" id="assetLead"></p>
     <div id="assets"></div>
-    <div id="assetWarn"></div>
     <div class="nav"><button class="btn" data-go="2">← Kembali</button><button class="btn pri" id="to4">Lanjut →</button></div>
   </div>
 
@@ -162,7 +163,7 @@ pre.out{background:#0b0c0f;border:1px solid var(--line);border-radius:10px;paddi
         <h3>Tambahan</h3>
         <div class="q" style="padding:10px 12px"><label style="margin-bottom:4px">Format</label><select id="fFmt"><option>9:16 (TikTok / Reels / Shorts / Shopee Video)</option><option>1:1 (Feed / Marketplace)</option><option>16:9 (YouTube)</option></select></div>
         <div class="q" style="padding:10px 12px"><label style="margin-bottom:4px">Durasi</label><select id="fDur"><option>ikut storyboard / VO</option><option>15 detik</option><option>30 detik</option><option>45 detik</option><option>60 detik</option></select></div>
-        <div class="q" style="padding:10px 12px"><label style="margin-bottom:4px">Simpan hasil ke folder</label><input type="text" id="fOut" placeholder="mis. D:\Konten\hasil"></div>
+        <div class="q" style="padding:10px 12px"><label style="margin-bottom:4px">Simpan hasil ke folder</label><input type="text" id="fOut" placeholder="mis. folder hasil di komputer Anda (opsional)"></div>
         <div class="q" style="padding:10px 12px"><label style="margin-bottom:4px">Catatan untuk Claude</label><textarea id="fNote" rows="3" placeholder="mis. CTA: cek keranjang kuning. Nada santai."></textarea></div>
         <div class="q" style="padding:10px 12px"><label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:500"><input type="checkbox" id="fPolish" checked> Rapikan & cek kualitas dengan make-a-video-9-16 setelah render</label></div>
       </div>
@@ -189,7 +190,6 @@ pre.out{background:#0b0c0f;border:1px solid var(--line);border-radius:10px;paddi
   <div><label>Keterangan singkat produk <span style="opacity:.7">(fitur, manfaat yang benar, harga, dll)</span></label><textarea id="cInfo" rows="3"></textarea></div>
   <div><label>Warna utama</label><input type="color" id="cColor" style="width:70px;height:36px;border:0;background:none"></div>
   <div><label>Foto produk (latar putih paling bagus)</label><div class="prev"><img id="cImgPrev" alt=""><div style="display:flex;flex-direction:column;gap:6px"><input type="file" id="cImg" accept="image/*"><button class="btn sm" id="cImgDel">Hapus foto</button></div></div></div>
-  <div><label>Lokasi file foto produk di komputer <span style="opacity:.7">(untuk prompt, opsional)</span></label><input type="text" id="cImgPath" placeholder="D:\produk\foto.png"></div>
   <div style="display:flex;gap:8px;margin-top:6px"><button class="btn pri" id="cSave" style="flex:1">Simpan</button><button class="btn" id="cClose">Tutup</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
@@ -204,21 +204,21 @@ const Q=[
  {id:'len',t:'Panjang video',single:true,o:[['pendek','Pendek (di bawah 10 detik)'],['sedang','15–40 detik'],['panjang','40–60 detik']]},
 ];
 const A={
- rekaman:{n:'Rekaman bicara ke kamera',d:'File video review / unboxing / tutorial.',make:false,kind:'path'},
- vo:{n:'Voiceover (VO)',d:'Suara narasi. Bisa dibuat dengan suara AI kalau belum ada.',make:true,kind:'path'},
- naskah:{n:'Naskah',d:'Teks narasi / dialog. Bisa diambil dari storyboard ChatGPT.',make:true,kind:'text'},
- cerita:{n:'Cerita / alur singkat',d:'Inti cerita dalam beberapa kalimat.',make:true,kind:'text'},
- topik:{n:'Topik / pertanyaan',d:'mis. "Kenapa X bisa terjadi?"',make:false,kind:'text'},
- caption:{n:'1–3 kalimat di layar',d:'Klip pendek ini hanya butuh beberapa kalimat singkat.',make:true,kind:'text'},
- footage:{n:'Klip footage',d:'Video produk, proses, suasana. Satu folder atau beberapa file.',make:false,kind:'path'},
- foto:{n:'Foto produk',d:'Diambil dari pengaturan produk kalau lokasi filenya diisi.',make:false,kind:'path'},
- logo:{n:'Logo',d:'File logo (PNG transparan paling bagus).',make:false,kind:'path'},
- musik:{n:'Musik latar',d:'Bisa dibuat musik sederhana kalau belum ada.',make:true,kind:'path'},
- angka:{n:'Angka asli',d:'Data penjualan, ulasan, dll. Jangan pakai angka karangan.',make:false,kind:'text'},
- lokasi:{n:'Titik awal & tujuan',d:'mis. "Gudang Jakarta → rumah pembeli di Bandung".',make:false,kind:'text'},
- bagian:{n:'Daftar bagian / isi produk',d:'Bagian-bagian yang mau diberi label.',make:false,kind:'text'},
- langkah:{n:'Langkah-langkah',d:'Proses atau tips berurutan.',make:true,kind:'text'},
- referensi:{n:'Video referensi',d:'Diisi di langkah 1.',make:false,kind:'path'},
+ rekaman:{n:'Rekaman bicara ke kamera',d:'Video Anda (atau kreator) bicara langsung: review, unboxing, tutorial.',spec:'MP4/MOV, vertikal 9:16 (1080×1920) bila bisa, wajah terlihat, suara jelas tanpa musik, 15–90 detik.',make:false},
+ vo:{n:'Voiceover (VO)',d:'Suara narasi untuk seluruh video.',spec:'MP3/WAV, suara jernih tanpa musik latar, tempo santai (±2,5 kata per detik).',make:true},
+ naskah:{n:'Naskah',d:'Teks narasi atau dialog. Bisa diambil dari storyboard ChatGPT.',spec:'60–130 kata untuk 30–45 detik, kalimat pertama jadi hook, tutup dengan ajakan (CTA).',make:true},
+ cerita:{n:'Cerita / alur singkat',d:'Inti cerita yang mau diceritakan.',spec:'3–6 kalimat: awal, masalah, belokan, akhir.',make:true},
+ topik:{n:'Topik / pertanyaan',d:'Pertanyaan yang dijawab videonya.',spec:'Satu pertanyaan jelas, mis. "Kenapa X bisa terjadi?" Tulis di catatan langkah 5.',make:false},
+ caption:{n:'1–3 kalimat di layar',d:'Klip pendek ini hanya butuh beberapa kalimat singkat.',spec:'Maks ±30 karakter per kalimat, kalimat terakhir jadi penutup.',make:true},
+ footage:{n:'Klip footage',d:'Video produk, cara pakai, proses, atau suasana.',spec:'MP4, 3–10 klip berdurasi 3–8 detik, vertikal, terang, tanpa watermark atau teks bawaan.',make:false},
+ foto:{n:'Foto produk',d:'Foto kemasan / produk untuk ditampilkan di video.',spec:'PNG/JPG latar putih atau transparan, minimal 1000 px, produk terlihat jelas.',make:false},
+ logo:{n:'Logo',d:'Logo brand untuk pembuka atau penutup.',spec:'PNG latar transparan, minimal 500 px.',make:false},
+ musik:{n:'Musik latar',d:'Musik pengiring di bawah suara.',spec:'MP3 tanpa vokal, bebas hak cipta. Bisa dibuatkan musik sederhana kalau belum ada.',make:true},
+ angka:{n:'Angka asli',d:'Data yang mau ditampilkan sebagai grafik.',spec:'Angka sebenarnya + sumbernya (penjualan, ulasan, dll). Jangan pakai angka karangan.',make:false},
+ lokasi:{n:'Titik awal & tujuan',d:'Rute yang digambar di peta.',spec:'Nama tempat awal dan tujuan, mis. "Gudang Jakarta → rumah pembeli di Bandung".',make:false},
+ bagian:{n:'Daftar bagian / isi produk',d:'Bagian-bagian yang diberi label saat produk terurai.',spec:'4–7 bagian, nama singkat.',make:false},
+ langkah:{n:'Langkah-langkah',d:'Proses atau tips yang ditampilkan berurutan.',spec:'3–5 langkah, masing-masing 2–5 kata.',make:true},
+ referensi:{n:'Video referensi',d:'Video yang gayanya ditiru.',spec:'Link atau file dari langkah 1.',make:false},
 };
 // t: tag gaya (dicocokkan dengan jawaban), a: aset wajib, o: aset opsional, sb: butuh storyboard, shot: klip pendek 3-6 dtk
 const ST=[
@@ -288,28 +288,13 @@ function renderReco(){const list=ST.map(s=>({s,r:score(s)})).sort((a,b)=>b.r.sc-
   $('recoRest').innerHTML=rest.map(x=>card(x.s,x.r)).join('')}
 $('flow').addEventListener('click',e=>{const c=e.target.closest('[data-st]');if(!c)return;S.style=c.dataset.st;save();document.querySelectorAll('.sty').forEach(x=>x.classList.toggle('sel',x.dataset.st===S.style));renderStepper();toast('Gaya dipilih: '+style().n)});
 // ===================== langkah 3 =====================
-function aState(id){return S.assets[id]||(S.assets[id]={mode:'',val:''})}
+function assetRows(){const s=style();const rows=[...s.a.map(id=>[id,1]),...s.o.map(id=>[id,0])];if(!rows.some(r=>r[0]==='foto'))rows.push(['foto',0]);return rows}
 function renderAssets(){const s=style();const pre=s.shot?'Gaya ini membuat klip pendek 3–6 detik (cocok untuk hook atau sisipan). ':'';
-  $('assetLead').textContent=pre+`Untuk gaya "${s.n}". Tandai yang sudah Anda punya, minta Claude membuatkan yang bisa dibuat, atau lewati yang opsional.`;
-  const rows=[...s.a.map(id=>[id,1]),...s.o.map(id=>[id,0])];
-  if(!rows.some(r=>r[0]==='foto'))rows.push(['foto',0]);
-  $('assets').innerHTML=rows.map(([id,req])=>{const a=A[id],st=aState(id);
-    if(id==='referensi'&&!st.val&&S.refLink){st.val=S.refLink;st.mode='punya'}
-    if(id==='foto'&&!st.val&&C.imgPath){st.val=C.imgPath;st.mode='punya'}
-    const ph=a.kind==='path'?'lokasi file / folder, mis. D:\\konten\\file.mp4':'tulis di sini';
-    return `<div class="asset"><div><h4>${a.n}${req?'<span class="req">wajib</span>':'<span class="opt">opsional</span>'}</h4><p>${a.d}</p></div>
-    <div class="ctl"><div class="seg" data-a="${id}"><span data-m="punya" class="${st.mode==='punya'?'on':''}">Punya</span><span data-m="buat" class="${st.mode==='buat'?'on':''} ${a.make?'':'dis'}">Buatkan</span><span data-m="lewat" class="${st.mode==='lewat'?'on':''} ${req?'dis':''}">Lewati</span></div>
-    ${a.kind==='text'?`<textarea rows="2" data-av="${id}" placeholder="${ph}">${esc(st.val)}</textarea>`:`<input type="text" data-av="${id}" placeholder="${ph}" value="${esc(st.val)}">`}</div></div>`}).join('');
-  save()}
-$('assets').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(!m)return;const id=m.parentElement.dataset.a;const st=aState(id);st.mode=st.mode===m.dataset.m?'':m.dataset.m;save();renderAssets()});
-$('assets').addEventListener('input',e=>{const el=e.target.closest('[data-av]');if(!el)return;const st=aState(el.dataset.av);st.val=el.value;if(el.value&&!st.mode)st.mode='punya';save()});
-let warned='';
-$('to4').onclick=()=>{const s=style();const miss=s.a.filter(id=>{const st=aState(id);return !st.mode||(st.mode==='punya'&&!st.val)});const key=miss.join();
-  if(miss.length&&warned!==key){warned=key;$('assetWarn').innerHTML=`<div class="note">Aset wajib belum lengkap: <b>${miss.map(i=>esc(A[i].n)).join(', ')}</b>. Lengkapi dulu, atau klik "Lanjut" sekali lagi untuk tetap lanjut.</div>`;$('assetWarn').scrollIntoView({block:'center'});return}
-  $('assetWarn').innerHTML='';warned='';go(needSB()?4:5)};
-function assetLines(forSB){const s=style();const rows=[...s.a,...s.o,'foto'].filter((v,i,a)=>a.indexOf(v)===i);const out=[];
-  rows.forEach(id=>{const st=aState(id),a=A[id];if(!st.mode&&!st.val)return;if(st.mode==='lewat')return;
-    if(st.mode==='buat')out.push(`- ${a.n}: belum ada, ${forSB?'akan dibuat':'tolong buatkan'}`);else out.push(`- ${a.n}: ${st.val||'(ada)'}`)});return out}
+  $('assetLead').textContent=pre+`Ini aset yang dibutuhkan gaya "${s.n}". Siapkan yang wajib; yang bertanda "bisa dibuatkan" boleh diminta ke Claude.`;
+  $('assets').innerHTML=assetRows().map(([id,req])=>{const a=A[id];
+    return `<div class="asset"><h4>${a.n}${req?'<span class="req">wajib</span>':'<span class="opt">opsional</span>'}</h4><p>${a.d}</p><div class="spec"><b>Spesifikasi:</b> ${a.spec}</div>${a.make?'<span class="mk">bisa dibuatkan Claude kalau belum ada</span>':''}</div>`}).join('')}
+$('to4').onclick=()=>go(needSB()?4:5);
+function assetLines(forSB){return assetRows().map(([id,req])=>{const a=A[id];return `- ${a.n} (${req?'wajib':'opsional'})${a.make?(forSB?', bisa dibuat AI':', buatkan kalau saya tidak melampirkannya'):''}`})}
 // ===================== langkah 4 =====================
 function refSummary(){const parts=[];Q.forEach(q=>{const v=(S.ans[q.id]||[]).map(x=>q.o.find(o=>o[0]===x)[1]);if(v.length)parts.push(`${q.t.toLowerCase()}: ${v.join(', ')}`)});if(S.refDesc.trim())parts.push(`ciri lain: ${S.refDesc.trim()}`);return parts}
 function renderSB(){const s=style();$('sbDur').value=S.sbDur;$('sbResult').value=S.sbResult;
@@ -318,7 +303,7 @@ function renderSB(){const s=style();$('sbDur').value=S.sbDur;$('sbResult').value
   t+=`Produk: ${C.name} dari ${C.brand}.\n`;if(C.info.trim())t+=`Keterangan produk (hanya pakai fakta ini): ${C.info.trim()}\n`;
   t+=`\nGaya visual: ${s.n}${s.r?` — ${s.r}`:''}.\n`;
   if(ref.length||S.refLink)t+=`\nVideo referensi yang ditiru${S.refLink?` (${S.refLink})`:''}:\n${ref.map(x=>'- '+x).join('\n')}\n`;
-  if(al.length)t+=`\nAset:\n${al.join('\n')}\n`;
+  t+=`\nAset yang dipakai:\n${al.join('\n')}\n`;
   t+=`\nFormat jawaban: tabel dengan kolom No | Detik (mulai–selesai) | Visual / adegan | Teks di layar (maks 7 kata) | Narasi VO | Suara / SFX | Aset yang dipakai.\n`;
   t+=`Aturan: hook di 3 detik pertama, satu ide per adegan, adegan 1,5–4 detik, tutup dengan CTA. Jangan mengarang klaim manfaat atau angka yang tidak ada di keterangan produk. Bahasa Indonesia santai.\nSetelah tabel, tulis naskah VO lengkap dalam satu bagian terpisah.`;
   $('sbPrompt').textContent=t}
@@ -331,7 +316,7 @@ function renderFinal(){const s=style();['fFmt','fDur','fOut','fNote'].forEach(id
   let t=`/${s.skill}\nBuat video ${$('fFmt').value}, durasi ${$('fDur').value}, dengan gaya "${s.sub||s.n}".\n`;
   if(S.refLink||ref.length){t+=`\nVideo referensi${S.refLink?`: ${S.refLink}`:''}\n${ref.map(x=>'- '+x).join('\n')}\nTiru gaya dan ritmenya, jangan menyalin adegan persis.\n`}
   t+=`\nProduk: ${C.name} (brand ${C.brand}), warna utama ${C.color}.\n`;if(C.info.trim())t+=`Keterangan produk: ${C.info.trim()}\n`;
-  t+=`\nAset:\n${al.length?al.join('\n'):'- belum diisi, tanyakan dulu ke saya'}\n`;
+  t+=`\nAset yang dibutuhkan (akan saya lampirkan / kirim):\n${al.join('\n')}\nTanyakan ke saya kalau ada aset wajib yang belum ada.\n`;
   if(needSB()){t+=S.sbResult.trim()?`\nStoryboard (ikuti urutan adegan dan naskahnya):\n${S.sbResult.trim()}\n`:`\nStoryboard: belum ada, susun dulu dan tunjukkan ke saya sebelum membuat video.\n`}
   if($('fNote').value.trim())t+=`\nCatatan: ${$('fNote').value.trim()}\n`;
   t+=`\nAturan: jangan membuat klaim manfaat atau angka yang tidak ada di bahan. Tunjukkan pratinjau beberapa frame sebelum render penuh.`;
@@ -352,13 +337,13 @@ $('galChips').onclick=e=>{const c=e.target.closest('[data-g]');if(c)gal(c.datase
 $('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b));$('flow').style.display=b.dataset.v==='flow'?'':'none';$('gal').style.display=b.dataset.v==='gal'?'':'none';if(b.dataset.v==='gal'&&!$('galBox').innerHTML)gal('g1')};
 // ===================== pengaturan produk =====================
 function renderProd(){$('prodName').textContent=C.name;$('prodDot').style.background=C.img?`#fff url(${C.img}) center/contain no-repeat`:C.color}
-function openDrawer(){$('cName').value=C.name;$('cBrand').value=C.brand;$('cInfo').value=C.info;$('cColor').value=C.color;$('cImgPath').value=C.imgPath;$('cImgPrev').src=C.img||'';$('drawer').classList.add('on')}
+function openDrawer(){$('cName').value=C.name;$('cBrand').value=C.brand;$('cInfo').value=C.info;$('cColor').value=C.color;$('cImgPrev').src=C.img||'';$('drawer').classList.add('on')}
 $('prodBtn').onclick=openDrawer;$('cClose').onclick=()=>$('drawer').classList.remove('on');
 $('drawer').onclick=e=>{if(e.target.id==='drawer')$('drawer').classList.remove('on')};
 let pendingImg=null;
 $('cImg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=700,s=Math.min(1,m/Math.max(im.width,im.height));const k=document.createElement('canvas');k.width=im.width*s;k.height=im.height*s;k.getContext('2d').drawImage(im,0,0,k.width,k.height);pendingImg=k.toDataURL('image/png');$('cImgPrev').src=pendingImg};im.src=r.result};r.readAsDataURL(f)};
 $('cImgDel').onclick=()=>{pendingImg='';$('cImgPrev').removeAttribute('src')};
-$('cSave').onclick=()=>{C.name=$('cName').value.trim()||'Produk Anda';C.brand=$('cBrand').value.trim()||'Brand Anda';C.info=$('cInfo').value;C.color=$('cColor').value;C.imgPath=$('cImgPath').value.trim();if(pendingImg!==null)C.img=pendingImg;pendingImg=null;
+$('cSave').onclick=()=>{C.name=$('cName').value.trim()||'Produk Anda';C.brand=$('cBrand').value.trim()||'Brand Anda';C.info=$('cInfo').value;C.color=$('cColor').value;if(pendingImg!==null)C.img=pendingImg;pendingImg=null;
   if(!LS.set('studio_cfg',C)){toast('Foto terlalu besar untuk disimpan. Coba foto yang lebih kecil.');return}
   renderProd();$('drawer').classList.remove('on');document.querySelectorAll('iframe').forEach(f=>{try{f.contentWindow.location.reload()}catch(e){f.src=f.src}});toast('Produk disimpan');if(S.step===4)renderSB();if(S.step===5)renderFinal()};
 // ===================== start =====================

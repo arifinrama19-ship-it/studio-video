@@ -8,7 +8,7 @@ Kalau tampilan atau font terlihat aneh saat dibuka langsung, pakai "Buka Web.bat
 Alur di web:
   1. Referensi  - tempel link / lokasi video referensi, pilih ciri-cirinya
   2. Gaya       - web menyarankan gaya & skill paling mirip, lengkap dengan pratinjau
-  3. Aset       - daftar aset yang dibutuhkan gaya itu: Punya / Buatkan / Lewati
+  3. Aset       - penjelasan aset yang dibutuhkan gaya itu, lengkap dengan spesifikasinya
   4. Storyboard - kalau gaya butuh storyboard: salin prompt ke ChatGPT, tempel jawabannya
   5. Prompt     - prompt akhir siap salin untuk Claude (atau simpan .txt)
 
