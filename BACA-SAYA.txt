@@ -1,0 +1,22 @@
+STUDIO VIDEO - dari video referensi ke prompt
+=============================================
+
+Buka: double-click index.html (Chrome / Edge).
+Kalau tampilan atau font terlihat aneh saat dibuka langsung, pakai "Buka Web.bat"
+(menjalankan web di http://127.0.0.1:8801/ dari komputer ini saja).
+
+Alur di web:
+  1. Referensi  - tempel link / lokasi video referensi, pilih ciri-cirinya
+  2. Gaya       - web menyarankan gaya & skill paling mirip, lengkap dengan pratinjau
+  3. Aset       - daftar aset yang dibutuhkan gaya itu: Punya / Buatkan / Lewati
+  4. Storyboard - kalau gaya butuh storyboard: salin prompt ke ChatGPT, tempel jawabannya
+  5. Prompt     - prompt akhir siap salin untuk Claude (atau simpan .txt)
+
+Nama, brand, warna dan foto produk diatur lewat tombol produk di kanan atas.
+Semua isian tersimpan di browser yang dipakai, tidak dikirim ke mana pun.
+
+Isi folder:
+  index.html     web utama
+  galeri-1.html  galeri gaya 1 (9 gaya)
+  galeri-2.html  galeri gaya 2 (14 gaya + editing)
+  assets\        font, pengaturan bersama (cfg.js), style sheet asli skill

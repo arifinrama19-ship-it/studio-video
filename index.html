@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Studio Video · dari referensi ke prompt</title>
+<meta name="claude:search" content="Alat langkah demi langkah untuk merencanakan video pendek dari sebuah video referensi. Pengguna memilih ciri video referensi, mendapat saran gaya animasi atau editing dengan pratinjau bergerak, mencatat aset yang dibutuhkan, menyusun prompt storyboard untuk ChatGPT, lalu menyalin prompt akhir. Tampilan gelap dengan kartu gaya dan galeri animasi 9:16.">
+<link rel="icon" href="data:,">
+<style>
+@font-face{font-family:Poppins;src:url(assets/fonts/Poppins-Bold.ttf);font-weight:700}
+:root{--bg:#0f1013;--p1:#18191e;--p2:#21232a;--line:#2d2f37;--txt:#ececee;--mut:#9a9ca6;--acc:#e2553f;--ok:#2fa36b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 system-ui,"Segoe UI",sans-serif}
+a{color:#ffb38a}
+.top{display:flex;align-items:center;gap:14px;padding:14px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:10;flex-wrap:wrap}
+.top h1{margin:0;font:700 18px Poppins,sans-serif}
+.top .sp{flex:1}
+.prod{display:flex;align-items:center;gap:8px;background:var(--p1);border:1px solid var(--line);border-radius:20px;padding:4px 12px 4px 4px;cursor:pointer;font-size:13px}
+.prod i{width:26px;height:26px;border-radius:50%;display:block;background-size:cover;background-position:center}
+.views{display:flex;gap:4px}
+.views button{background:none;border:1px solid transparent;color:var(--mut);padding:7px 12px;border-radius:8px;cursor:pointer;font:600 13px system-ui}
+.views button.on{color:var(--txt);border-color:var(--line);background:var(--p1)}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 28px 80px}
+.stepper{display:flex;gap:6px;margin-bottom:22px;flex-wrap:wrap}
+.stepper div{flex:1;min-width:150px;background:var(--p1);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;opacity:.6}
+.stepper div.on{opacity:1;border-color:var(--acc)}
+.stepper div.done{opacity:1}
+.stepper div.skip{opacity:.35}
+.stepper b{display:block;font-size:11px;color:var(--mut);letter-spacing:.06em;text-transform:uppercase}
+.stepper span{font-weight:600}
+.pane{display:none}.pane.on{display:block}
+h2{font:700 20px Poppins,sans-serif;margin:0 0 4px}
+.lead{color:var(--mut);margin:0 0 18px}
+.q{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.q>label,.q>.lb{display:block;font-weight:600;margin-bottom:8px}
+.q .hint{color:var(--mut);font-size:12px;font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--p2);border-radius:16px;padding:5px 12px;cursor:pointer;font-size:13px;color:#cfd0d6;user-select:none}
+.chip.on{border-color:var(--acc);background:#3b1d18;color:#fff}
+input[type=text],input[type=search],textarea,select{width:100%;background:var(--p2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:9px 11px;font:inherit}
+textarea{resize:vertical}
+.nav{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+.btn{background:var(--p2);border:1px solid var(--line);color:var(--txt);border-radius:9px;padding:9px 16px;cursor:pointer;font:600 13.5px system-ui;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:#555}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{padding:5px 10px;font-size:12px}
+.reco{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.sty{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;grid-template-columns:120px 1fr;gap:12px;cursor:pointer;position:relative}
+.sty.sel{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc) inset}
+.sty .pv{width:120px;height:213px;border-radius:8px;overflow:hidden;background:#000}
+.sty .pv iframe{width:360px;height:640px;border:0;transform:scale(.3333);transform-origin:0 0;pointer-events:none}
+.sty .pv .ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:11px;text-align:center;padding:8px}
+.sty h3{margin:0 0 2px;font:700 15px Poppins,sans-serif}
+.sty code{color:#ffb38a;font-size:11.5px}
+.sty p{margin:6px 0;font-size:12.5px;color:#c8c9cf}
+.sty .why{font-size:11.5px;color:var(--mut)}
+.sty .score{position:absolute;top:10px;right:10px;font-size:11px;background:var(--p2);border-radius:10px;padding:2px 8px;color:var(--mut)}
+.sty .badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.bd{font-size:10.5px;border-radius:8px;padding:1px 7px;background:var(--p2);color:#cfd0d6}
+.bd.sb{background:#2c2542;color:#cbb8ff}
+.bd.sh{background:#1f3328;color:#9fe0b8}
+.sec{font:700 13px system-ui;color:var(--mut);text-transform:uppercase;letter-spacing:.06em;margin:22px 0 10px}
+.asset{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr 280px;gap:12px;align-items:start}
+.asset h4{margin:0;font-size:14px}
+.asset .req{font-size:10.5px;color:var(--acc);margin-left:6px;text-transform:uppercase}
+.asset .opt{font-size:10.5px;color:var(--mut);margin-left:6px;text-transform:uppercase}
+.asset p{margin:3px 0 0;color:var(--mut);font-size:12.5px}
+.asset .ctl{display:flex;flex-direction:column;gap:6px}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg span{flex:1;text-align:center;padding:5px 4px;font-size:12px;cursor:pointer;color:var(--mut);background:var(--p2)}
+.seg span.on{background:var(--acc);color:#fff}
+.seg span.dis{opacity:.3;pointer-events:none}
+pre.out{background:#0b0c0f;border:1px solid var(--line);border-radius:10px;padding:14px;white-space:pre-wrap;font:12.5px/1.55 Consolas,monospace;max-height:520px;overflow:auto;margin:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.box{background:var(--p1);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.box h3{margin:0 0 8px;font:700 15px Poppins,sans-serif}
+.note{background:#2a2216;border:1px solid #5a4520;color:#f1d9a6;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.okbox{background:#16261d;border:1px solid #2c5a3e;color:#bfe9cf;border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.gal iframe{width:100%;height:calc(100vh - 170px);border:1px solid var(--line);border-radius:12px;background:#121214}
+.sheets{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+.sheets a{display:block;background:var(--p1);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:var(--txt);text-decoration:none}
+.sheets img{width:100%;display:block}.sheets span{display:block;padding:8px 10px;font-size:12.5px}
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:30}
+.drawer.on{display:block}
+.drawer .in{position:absolute;right:0;top:0;bottom:0;width:380px;max-width:100%;background:var(--p1);border-left:1px solid var(--line);padding:20px;overflow:auto;display:flex;flex-direction:column;gap:12px}
+.drawer label{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+.prev{display:flex;gap:10px;align-items:center}
+.prev img{width:84px;height:84px;object-fit:contain;background:#fff;border-radius:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;padding:9px 18px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.on{opacity:1}
+@media (max-width:860px){.two,.asset{grid-template-columns:1fr}.wrap{padding:16px}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Studio Video</h1>
+  <div class="views" id="views">
+    <button data-v="flow" class="on">Buat video</button>
+    <button data-v="gal">Semua gaya</button>
+  </div>
+  <div class="sp"></div>
+  <div class="prod" id="prodBtn" title="Pengaturan produk"><i id="prodDot"></i><span id="prodName">Produk</span></div>
+</div>
+
+<div class="wrap" id="flow">
+  <div class="stepper" id="stepper"></div>
+
+  <!-- 1 -->
+  <div class="pane" data-p="1">
+    <h2>1 · Video referensi</h2>
+    <p class="lead">Ceritakan video yang mau ditiru. Dari jawaban ini web menyarankan gaya dan skill yang paling dekat.</p>
+    <div class="q"><label>Link atau lokasi file video referensi <span class="hint">(opsional, ikut masuk ke prompt)</span></label><input type="text" id="refLink" placeholder="https://www.tiktok.com/...  atau  D:\referensi\video.mp4"></div>
+    <div id="qs"></div>
+    <div class="q"><label>Ciri lain yang Anda lihat <span class="hint">(opsional)</span></label><textarea id="refDesc" rows="3" placeholder="mis. caption kuning per kata, transisi cepat, ada maskot, musik upbeat, zoom ke produk"></textarea></div>
+    <div class="nav"><button class="btn pri" data-go="2">Lanjut: lihat gaya yang cocok →</button></div>
+  </div>
+
+  <!-- 2 -->
+  <div class="pane" data-p="2">
+    <h2>2 · Gaya yang disarankan</h2>
+    <p class="lead">Diurutkan dari yang paling mirip dengan referensi. Klik satu kartu untuk memilih.</p>
+    <div id="recoTop" class="reco"></div>
+    <div class="sec">Gaya lainnya</div>
+    <div id="recoRest" class="reco"></div>
+    <div class="nav"><button class="btn" data-go="1">← Kembali</button><button class="btn pri" data-go="3" id="to3">Lanjut: aset yang dibutuhkan →</button></div>
+  </div>
+
+  <!-- 3 -->
+  <div class="pane" data-p="3">
+    <h2>3 · Aset yang dibutuhkan</h2>
+    <p class="lead" id="assetLead"></p>
+    <div id="assets"></div>
+    <div id="assetWarn"></div>
+    <div class="nav"><button class="btn" data-go="2">← Kembali</button><button class="btn pri" id="to4">Lanjut →</button></div>
+  </div>
+
+  <!-- 4 -->
+  <div class="pane" data-p="4">
+    <h2>4 · Storyboard lewat ChatGPT</h2>
+    <p class="lead">Gaya ini terdiri dari beberapa adegan, jadi butuh storyboard. Salin prompt di bawah, tempel ke ChatGPT, lalu tempel jawabannya kembali ke sini.</p>
+    <div class="two">
+      <div class="box">
+        <h3>Prompt untuk ChatGPT</h3>
+        <div class="q" style="padding:10px 12px"><label style="margin-bottom:4px">Durasi target</label><select id="sbDur"><option>15 detik</option><option selected>30 detik</option><option>45 detik</option><option>60 detik</option><option>ikut panjang VO</option></select></div>
+        <pre class="out" id="sbPrompt"></pre>
+        <div class="nav" style="justify-content:flex-start"><button class="btn pri" id="sbCopy">Salin prompt</button><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">Buka ChatGPT ↗</a></div>
+      </div>
+      <div class="box">
+        <h3>Tempel storyboard dari ChatGPT</h3>
+        <textarea id="sbResult" rows="22" placeholder="Tempel tabel storyboard dan naskah VO dari ChatGPT di sini…"></textarea>
+      </div>
+    </div>
+    <div class="nav"><button class="btn" data-go="3">← Kembali</button><button class="btn pri" data-go="5">Lanjut: prompt akhir →</button></div>
+  </div>
+
+  <!-- 5 -->
+  <div class="pane" data-p="5">
+    <h2>5 · Prompt siap salin</h2>
+    <p class="lead">Tempel prompt ini ke Claude untuk membuat videonya.</p>
+    <div class="two">
+      <div class="box">
+        <h3>Tambahan</h3>
+        <div class="q" style="padding:10px 12px"><label style="margin-bottom:4px">Format</label><select id="fFmt"><option>9:16 (TikTok / Reels / Shorts / Shopee Video)</option><option>1:1 (Feed / Marketplace)</option><option>16:9 (YouTube)</option></select></div>
+        <div class="q" style="padding:10px 12px"><label style="margin-bottom:4px">Durasi</label><select id="fDur"><option>ikut storyboard / VO</option><option>15 detik</option><option>30 detik</option><option>45 detik</option><option>60 detik</option></select></div>
+        <div class="q" style="padding:10px 12px"><label style="margin-bottom:4px">Simpan hasil ke folder</label><input type="text" id="fOut" placeholder="mis. D:\Konten\hasil"></div>
+        <div class="q" style="padding:10px 12px"><label style="margin-bottom:4px">Catatan untuk Claude</label><textarea id="fNote" rows="3" placeholder="mis. CTA: cek keranjang kuning. Nada santai."></textarea></div>
+        <div class="q" style="padding:10px 12px"><label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:500"><input type="checkbox" id="fPolish" checked> Rapikan & cek kualitas dengan make-a-video-9-16 setelah render</label></div>
+      </div>
+      <div class="box">
+        <h3>Prompt</h3>
+        <pre class="out" id="final"></pre>
+        <div class="nav" style="justify-content:flex-start"><button class="btn pri" id="finCopy">Salin prompt</button><button class="btn" id="reset">Mulai baru</button></div>
+      </div>
+    </div>
+    <div class="nav"><button class="btn" id="back5">← Kembali</button></div>
+  </div>
+</div>
+
+<div class="wrap gal" id="gal" style="display:none">
+  <div class="chips" id="galChips" style="margin-bottom:14px"></div>
+  <div id="galBox"></div>
+</div>
+
+<div class="drawer" id="drawer"><div class="in">
+  <h2>Pengaturan produk</h2>
+  <p class="lead" style="margin:0">Dipakai di semua pratinjau gaya dan di prompt. Tersimpan di browser ini saja.</p>
+  <div><label>Nama produk</label><input type="text" id="cName"></div>
+  <div><label>Nama brand / toko</label><input type="text" id="cBrand"></div>
+  <div><label>Keterangan singkat produk <span style="opacity:.7">(fitur, manfaat yang benar, harga, dll)</span></label><textarea id="cInfo" rows="3"></textarea></div>
+  <div><label>Warna utama</label><input type="color" id="cColor" style="width:70px;height:36px;border:0;background:none"></div>
+  <div><label>Foto produk (latar putih paling bagus)</label><div class="prev"><img id="cImgPrev" alt=""><div style="display:flex;flex-direction:column;gap:6px"><input type="file" id="cImg" accept="image/*"><button class="btn sm" id="cImgDel">Hapus foto</button></div></div></div>
+  <div><label>Lokasi file foto produk di komputer <span style="opacity:.7">(untuk prompt, opsional)</span></label><input type="text" id="cImgPath" placeholder="D:\produk\foto.png"></div>
+  <div style="display:flex;gap:8px;margin-top:6px"><button class="btn pri" id="cSave" style="flex:1">Simpan</button><button class="btn" id="cClose">Tutup</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===================== data =====================
+const Q=[
+ {id:'isi',t:'Isi utama videonya',single:true,o:[['wajah','Orang bicara ke kamera'],['animasi','Animasi penuh'],['footage','Footage / klip + teks'],['campur','Campuran animasi + footage']]},
+ {id:'look',t:'Tampilannya seperti apa',hint:'boleh pilih lebih dari satu',o:[['flat2d','Flat 2D / ilustrasi'],['d3','3D kartun'],['minimal','Minimal hitam-putih'],['kertas','Kertas / editorial'],['retro','Piksel / retro'],['grafik','Peta / grafik / diagram'],['gelap','Gelap & sinematik'],['ui','Kartu UI / teks modern']]},
+ {id:'kar',t:'Karakter',single:true,o:[['kartun','Karakter kartun'],['lidi','Orang lidi'],['voxel','Karakter kotak / voxel'],['tanpa','Tidak ada karakter']]},
+ {id:'mood',t:'Suasana',hint:'boleh lebih dari satu',o:[['lucu','Lucu'],['edukasi','Edukasi / menjelaskan'],['emosional','Emosional / cerita'],['misteri','Misteri / tegang'],['jualan','Jualan langsung'],['tenang','Tenang / motivasi']]},
+ {id:'len',t:'Panjang video',single:true,o:[['pendek','Pendek (di bawah 10 detik)'],['sedang','15–40 detik'],['panjang','40–60 detik']]},
+];
+const A={
+ rekaman:{n:'Rekaman bicara ke kamera',d:'File video review / unboxing / tutorial.',make:false,kind:'path'},
+ vo:{n:'Voiceover (VO)',d:'Suara narasi. Bisa dibuat dengan suara AI kalau belum ada.',make:true,kind:'path'},
+ naskah:{n:'Naskah',d:'Teks narasi / dialog. Bisa diambil dari storyboard ChatGPT.',make:true,kind:'text'},
+ cerita:{n:'Cerita / alur singkat',d:'Inti cerita dalam beberapa kalimat.',make:true,kind:'text'},
+ topik:{n:'Topik / pertanyaan',d:'mis. "Kenapa X bisa terjadi?"',make:false,kind:'text'},
+ caption:{n:'1–3 kalimat di layar',d:'Klip pendek ini hanya butuh beberapa kalimat singkat.',make:true,kind:'text'},
+ footage:{n:'Klip footage',d:'Video produk, proses, suasana. Satu folder atau beberapa file.',make:false,kind:'path'},
+ foto:{n:'Foto produk',d:'Diambil dari pengaturan produk kalau lokasi filenya diisi.',make:false,kind:'path'},
+ logo:{n:'Logo',d:'File logo (PNG transparan paling bagus).',make:false,kind:'path'},
+ musik:{n:'Musik latar',d:'Bisa dibuat musik sederhana kalau belum ada.',make:true,kind:'path'},
+ angka:{n:'Angka asli',d:'Data penjualan, ulasan, dll. Jangan pakai angka karangan.',make:false,kind:'text'},
+ lokasi:{n:'Titik awal & tujuan',d:'mis. "Gudang Jakarta → rumah pembeli di Bandung".',make:false,kind:'text'},
+ bagian:{n:'Daftar bagian / isi produk',d:'Bagian-bagian yang mau diberi label.',make:false,kind:'text'},
+ langkah:{n:'Langkah-langkah',d:'Proses atau tips berurutan.',make:true,kind:'text'},
+ referensi:{n:'Video referensi',d:'Diisi di langkah 1.',make:false,kind:'path'},
+};
+// t: tag gaya (dicocokkan dengan jawaban), a: aset wajib, o: aset opsional, sb: butuh storyboard, shot: klip pendek 3-6 dtk
+const ST=[
+ {k:'kurz',n:'Kurzgesagt',skill:'kurzgesagt',g:1,pv:'Kurzgesagt',shot:1,t:['animasi','flat2d','gelap','tanpa','edukasi','tenang','pendek'],a:['caption'],o:[],p:'Flat vector luar angkasa, benda bercahaya satu sisi, label pil cerah, caption putih.',r:'flat vector, latar ungu tua berbintang, benda flat dengan sisi gelap & halo, label pil cerah, satu caption putih di bawah'},
+ {k:'stick',n:'Stick Figure',skill:'stick-figure',g:1,pv:'Stick Figure',sb:1,t:['animasi','flat2d','lidi','lucu','edukasi','sedang'],a:['naskah'],o:['vo','musik'],p:'Dunia kartun cerah, orang lidi kepala putih besar, transisi whip, caption 1–2 kata.',r:'kartun cerah garis tinta tebal, orang lidi kepala putih besar, kamera selalu bergerak, transisi whip, caption 1–2 kata huruf kecil, 10–12 adegan 2–4 detik'},
+ {k:'papercut',n:'Papercut',skill:'papercut',g:1,pv:'Papercut',sb:1,t:['wajah','kertas','ui','edukasi','jualan','sedang','panjang'],a:['rekaman'],o:['foto','footage'],p:'Kertas krem bergrid, judul KAPITAL berstabilo, pembicara bisa tampil di depan grafis.',r:'kertas krem grid putus-putus hitam, judul KAPITAL stabilo kuning, kartu b-roll berbingkai putih + "Sumber", angka besar menghitung, pembicara bisa dipisah dari latar, tiap adegan grafis min 3 detik'},
+ {k:'iso',n:'Isometric Explainer',skill:'isometric-explainer',g:1,pv:'Isometric Explainer',t:['animasi','grafik','tanpa','edukasi','sedang'],a:['langkah'],o:[],p:'Mesin isometrik: tiap stasiun = satu tahap proses. Hasilnya halaman interaktif.',r:''},
+ {k:'minimal',n:'Minimalistic Graphics',skill:'minimalistic-graphics',g:1,pv:'Minimalistic Graphics',shot:1,t:['animasi','minimal','tanpa','tenang','emosional','pendek'],a:['caption'],o:[],p:'Hitam, garis putih tipis, titik naik tangga, satu baris teks huruf kecil.',r:''},
+ {k:'lowpoly',n:'Low Poly',skill:'low-poly',g:1,pv:'Low Poly',shot:1,t:['animasi','retro','d3','emosional','misteri','pendek'],a:['caption'],o:[],p:'3D jadul PS1, piksel kasar, dithering, caption kuning kecil.',r:''},
+ {k:'minecraft',n:'Minecraft (voxel)',skill:'minecraft',g:1,pv:'Minecraft (voxel)',shot:1,t:['animasi','retro','d3','voxel','lucu','pendek'],a:['caption'],o:[],p:'Objek tersusun blok demi blok, kata penutup pixel.',r:''},
+ {k:'zach',n:'Zach D Films (3D kartun)',skill:'zach-d-films',g:1,pv:'Zach D Films (3D kartun)',sb:1,t:['animasi','d3','kartun','edukasi','lucu','sedang'],a:['topik'],o:['vo','naskah'],p:'3D kartun "what if", tumbukan slow-motion, riak merah, caption 1–3 kata.',r:'3D kartun, langit studio biru, orang & properti kartun, tumbukan slow-motion, riak gaya merah, potongan cepat, caption 1–3 kata putih tebal'},
+ {k:'nalarka',n:'Motion Graphics by Nalarka',skill:'motion-graphics-by-nalarka',g:1,pv:'Motion Graphics by Nalarka',sb:1,t:['footage','campur','ui','flat2d','edukasi','jualan','sedang'],a:['naskah'],o:['vo','foto','footage','musik','logo'],p:'Explainer modern satu warna aksen, durasi ikut VO (maks 60 dtk).',r:'motion graphics modern, satu warna aksen, maks 7 kata per layar, hierarki judul besar + kata kunci + label kecil, adegan 2–5 detik, zona aman 9:16'},
+ {k:'dankoe',n:'Dan Koe',skill:'dan-koe',g:2,pv:'Dan Koe',shot:1,t:['animasi','minimal','tanpa','tenang','emosional','pendek'],a:['caption'],o:[],p:'Titik putih tumbuh jadi pohon garis tipis bercabang.',r:''},
+ {k:'graph',n:'Graph',skill:'graph',g:2,pv:'Graph',shot:1,t:['animasi','minimal','grafik','tanpa','jualan','edukasi','pendek'],a:['angka'],o:[],p:'Grafik garis tergambar, angka besar menghitung naik.',r:''},
+ {k:'breakdown',n:'Breakdown',skill:'breakdown',g:2,pv:'Breakdown',shot:1,t:['animasi','d3','gelap','tanpa','edukasi','jualan','pendek'],a:['bagian'],o:['foto'],p:'Benda terurai lapis demi lapis dengan label.',r:''},
+ {k:'map',n:'Map Route',skill:'map-route',g:2,pv:'Map Route',shot:1,t:['animasi','d3','grafik','tanpa','jualan','pendek'],a:['lokasi'],o:[],p:'Peta kota, rute tergambar, pin jatuh, kartu perkiraan tiba.',r:''},
+ {k:'remotion',n:'Animasi Remotion Vol1',skill:'animasi-remotion-vol1',g:2,pv:'Animasi Remotion Vol1',sb:1,t:['campur','animasi','d3','voxel','ui','edukasi','lucu','jualan','sedang'],a:['naskah'],o:['vo','footage','foto'],p:'Host + maskot ngobrol, kartu UI, caption per kata, footage di layar 3D.',r:'dialog host berhoodie kuning dan maskot kotak 3D voxel, kamera mengikuti pembicara, chip judul + titik progres, caption per kata dengan kata kunci kuning, kartu UI (checklist, counter, harga), footage di layar 3D'},
+ {k:'inside',n:'Inside Out (2D x-ray)',skill:'ai-antigravity-video-skill',sub:'Inside Out',g:2,pv:'Inside Out (2D x-ray)',sb:1,t:['animasi','flat2d','kartun','edukasi','sedang'],a:['topik'],o:['vo'],p:'Flat 2D, potongan sinar-X cyan, caption tebal satu kata kuning.',r:'flat 2D, potongan sinar-X cyan, potong setiap 1–2 detik, caption KAPITAL tebal dengan satu kata kuning, palet kulit/merah muda/merah/cyan/kuning'},
+ {k:'tall',n:'Tall Tale 3D',skill:'ai-antigravity-video-skill',sub:'Tall Tale 3D',g:2,pv:'Tall Tale 3D',sb:1,t:['animasi','d3','kartun','lucu','emosional','sedang','panjang'],a:['cerita'],o:['vo'],p:'Orang kartun kepala bulat di dunia 3D cerah, caption satu kata.',r:'orang kartun 2D kepala bulat putih bergaris tinta di dunia 3D kota cerah, kamera tak pernah diam, ganti adegan tiap 1.5–3 detik, caption satu kata putih di tengah, buka dengan akhir cerita'},
+ {k:'atlas',n:'Paper Atlas',skill:'ai-antigravity-video-skill',sub:'Paper Atlas',g:2,pv:'Paper Atlas',sb:1,t:['animasi','kertas','grafik','edukasi','misteri','sedang'],a:['cerita'],o:['vo'],p:'Peta kertas tua, rute merah, pita tanggal emas.',r:'semua potongan kertas berbayang, peta perkamen, rute merah, pita tanggal emas, caption serif di kertas sobek dengan satu kata merah, adegan 2–4 detik'},
+ {k:'night',n:'Night File 3D',skill:'ai-antigravity-video-skill',sub:'Night File 3D',g:2,pv:'Night File 3D',sb:1,t:['animasi','d3','gelap','misteri','emosional','sedang'],a:['cerita'],o:['vo'],p:'Ruang gelap satu lampu, subjek merah menyala, caption mesin tik.',r:'ruang 3D gelap dengan satu sumber cahaya, subjek menyala merah (hanya subjek yang merah), tanggal diketik, caption mesin tik dengan satu kata merah, gerak lambat 3–5 detik, grain film'},
+ {k:'stickstory',n:'Stick Story',skill:'ai-antigravity-video-skill',sub:'Stick Story',g:2,pv:'Stick Story',sb:1,t:['animasi','flat2d','lidi','edukasi','lucu','sedang'],a:['langkah'],o:['vo'],p:'Orang lidi hitam, ruangan flat, kartu langkah emas.',r:'orang lidi hitam dengan mata yang berakting, ruangan flat siang/malam, satu gambar per klausa (potong 1–2 detik), kartu langkah emas bernomor, caption pil gelap 2–4 kata dengan satu kata emas'},
+ {k:'deep',n:'Deep Dive 3D',skill:'ai-antigravity-video-skill',sub:'Deep Dive 3D',g:2,pv:'Deep Dive 3D',sb:1,t:['animasi','d3','kartun','edukasi','sedang'],a:['topik'],o:['vo'],p:'Dunia nyata → sinar-X → perjalanan makro ke dalam.',r:'orang 3D bergaya di set hangat, potongan sinar-X cyan, perjalanan makro, kamera selalu bergerak potong 1–2 detik, caption 1–3 kata dengan satu kata kuning, buka dengan momen paling dramatis'},
+ {k:'seecut',n:'Seecut',skill:'seecut',g:2,pv:'Seecut',sb:1,edit:1,t:['wajah','ui','jualan','edukasi','lucu','sedang'],a:['rekaman'],o:['foto','footage','logo'],p:'Teks & chip per kata, foto produk asli, coretan tangan, pembicara jadi kartu.',r:'pembicara penuh saat menyapa lalu mengecil jadi kartu, teks/chip muncul tepat di kata yang diucapkan, foto produk asli, lingkaran & garis bawah coretan tangan, subtitle bawah, SFX pop/whoosh'},
+ {k:'luancut',n:'Luancut',skill:'luancut',g:2,pv:'Luancut',sb:1,edit:1,t:['wajah','kertas','ui','edukasi','sedang'],a:['rekaman'],o:['foto'],p:'Editorial biru di kertas krem, kata kunci serif miring, kartu kaca bernomor.',r:'editorial biru-putih di kertas krem bergrid, kata kunci serif miring memantul, stabilo kuning, kartu kaca buram bernomor 1·2·3, foto dalam bingkai jendela'},
+ {k:'motioncut',n:'Motioncut',skill:'motioncut',g:2,pv:'Motioncut',sb:1,t:['animasi','footage','gelap','ui','edukasi','emosional','panjang','sedang'],a:['naskah'],o:['vo','musik'],p:'Biru laut gelap, chat mengetik, kartu kaca berputar, grafik, subtitle.',r:'motion graphics biru laut gelap, kata kunci serif, kotak chat mengetik, kartu kaca berputar, grafik tergambar, kursor klik tombol, subtitle, 1 kalimat maks 12 kata'},
+ {k:'jualan',n:'Video Jualan (motioncut)',skill:'video-jualan-motioncut',sb:1,edit:1,t:['footage','gelap','ui','jualan','emosional','sedang'],a:['vo','footage','naskah'],o:['logo','foto'],p:'Video jualan + storytelling dari VO, klip, logo dan naskah Anda.',r:'video jualan storytelling, footage produk dengan teks motion, hook kuat di awal, CTA di akhir'},
+ {k:'story',n:'Video Storytelling Emosional',skill:'video-storytelling-emosional',sb:1,edit:1,t:['footage','emosional','gelap','sedang','panjang'],a:['vo','footage','naskah'],o:['musik'],p:'Cerita yang membangun emosi (bukan jualan langsung).',r:'storytelling emosional, ritme pelan di bagian penting, zoom pelan, caption singkat, bukan jualan langsung'},
+ {k:'makevideo',n:'Make Video (ContentSkills)',skill:'make-video',edit:1,t:['wajah','ui','jualan','sedang'],a:['rekaman'],o:[],p:'Edit online: potong, transkrip, layout, zoom, caption, efek, transisi.',r:''},
+ {k:'video',n:'Tiru gaya referensi (video)',skill:'video',sb:1,edit:1,t:['campur','footage','d3','ui','jualan','sedang'],a:['referensi'],o:['footage','vo','foto'],p:'Bedah video referensi lalu buat ulang gayanya (Remotion / Hyperframes / AI video).',r:'ikuti ritme potongan, tipografi, transisi dan susunan adegan dari video referensi'},
+];
+const STEPS=['Referensi','Gaya','Aset','Storyboard','Prompt'];
+// ===================== state =====================
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let S=Object.assign({step:1,ans:{},refLink:'',refDesc:'',style:null,assets:{},sbResult:'',sbDur:'30 detik',fmt:'',dur:'',out:'',note:'',polish:true},LS.get('studio_flow'));
+let C=Object.assign({name:'Produk Anda',brand:'Brand Anda',color:'#e2553f',img:'',info:'',imgPath:''},LS.get('studio_cfg'));
+const save=()=>LS.set('studio_flow',S);
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1500)}
+async function copy(txt){try{await navigator.clipboard.writeText(txt)}catch(e){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove()}toast('Disalin')}
+const style=()=>ST.find(s=>s.k===S.style);
+const needSB=()=>!!(style()&&style().sb);
+// ===================== stepper =====================
+function renderStepper(){$('stepper').innerHTML=STEPS.map((s,i)=>{const n=i+1;const skip=n===4&&style()&&!needSB();return `<div class="${n===S.step?'on':''} ${n<S.step?'done':''} ${skip?'skip':''}" data-go="${n}"><b>Langkah ${n}${skip?' · dilewati':''}</b><span>${s}</span></div>`}).join('')}
+function go(n){n=+n;if(n>=3&&!style()){toast('Pilih gaya dulu');n=2}if(n===4&&!needSB())n=S.step<4?5:3;S.step=n;save();
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',+p.dataset.p===n));renderStepper();
+  if(n===2)renderReco();if(n===3)renderAssets();if(n===4)renderSB();if(n===5)renderFinal();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g&&!g.closest('#galChips'))go(g.dataset.go)});
+// ===================== langkah 1 =====================
+function renderQs(){$('qs').innerHTML=Q.map(q=>`<div class="q"><div class="lb">${q.t} ${q.hint?`<span class="hint">(${q.hint})</span>`:''}</div><div class="chips">${q.o.map(([v,l])=>`<span class="chip ${(S.ans[q.id]||[]).includes(v)?'on':''}" data-q="${q.id}" data-v="${v}">${l}</span>`).join('')}</div></div>`).join('')}
+$('qs').onclick=e=>{const c=e.target.closest('[data-q]');if(!c)return;const q=Q.find(x=>x.id===c.dataset.q);let a=S.ans[q.id]||[];const v=c.dataset.v;
+  if(a.includes(v))a=a.filter(x=>x!==v);else a=q.single?[v]:[...a,v];S.ans[q.id]=a;save();renderQs()};
+['refLink','refDesc'].forEach(id=>$(id).addEventListener('input',()=>{S[id]=$(id).value;save()}));
+// ===================== langkah 2 =====================
+const W8={isi:4,look:3,kar:3,mood:2,len:2};
+function score(s){let sc=0,why=[];Q.forEach(q=>{(S.ans[q.id]||[]).forEach(v=>{if(s.t.includes(v)){sc+=W8[q.id];why.push(q.o.find(o=>o[0]===v)[1])}})});
+  const txt=(S.refDesc||'').toLowerCase();if(txt){[['maskot','remotion'],['dialog','remotion'],['lidi','stick'],['peta','map'],['grafik','graph'],['x-ray','inside'],['sinar','inside'],['review','seecut'],['unboxing','seecut'],['piksel','lowpoly'],['minecraft','minecraft'],['kertas','papercut'],['misteri','night']].forEach(([w,k])=>{if(txt.includes(w)&&s.k===k){sc+=3;why.push('"'+w+'" di catatan')}})}
+  return {sc,why}}
+function card(s,r){const pv=s.pv?`<iframe loading="lazy" src="galeri-${s.g}.html?only=${encodeURIComponent(s.pv)}"></iframe>`:`<div class="ph">tanpa pratinjau<br>(skill editing)</div>`;
+  return `<div class="sty ${S.style===s.k?'sel':''}" data-st="${s.k}"><div class="pv">${pv}</div><div><h3>${esc(s.n)}</h3><code>/${s.skill}${s.sub?' · '+s.sub:''}</code><p>${esc(s.p)}</p>
+  <div class="badges">${s.sb?'<span class="bd sb">butuh storyboard</span>':''}${s.shot?'<span class="bd sh">klip pendek 3–6 dtk</span>':''}${s.edit?'<span class="bd">editing</span>':''}</div>
+  ${r.why.length?`<div class="why">Cocok karena: ${esc([...new Set(r.why)].join(', '))}</div>`:''}</div>${r.sc?`<span class="score">skor ${r.sc}</span>`:''}</div>`}
+function renderReco(){const list=ST.map(s=>({s,r:score(s)})).sort((a,b)=>b.r.sc-a.r.sc);const any=list[0].r.sc>0;
+  const top=any?list.filter(x=>x.r.sc>0).slice(0,6):[];const rest=list.filter(x=>!top.includes(x));
+  $('recoTop').innerHTML=any?top.map(x=>card(x.s,x.r)).join(''):'<div class="note">Belum ada jawaban di langkah 1, jadi semua gaya ditampilkan tanpa urutan.</div>';
+  $('recoRest').innerHTML=rest.map(x=>card(x.s,x.r)).join('')}
+$('flow').addEventListener('click',e=>{const c=e.target.closest('[data-st]');if(!c)return;S.style=c.dataset.st;save();document.querySelectorAll('.sty').forEach(x=>x.classList.toggle('sel',x.dataset.st===S.style));renderStepper();toast('Gaya dipilih: '+style().n)});
+// ===================== langkah 3 =====================
+function aState(id){return S.assets[id]||(S.assets[id]={mode:'',val:''})}
+function renderAssets(){const s=style();const pre=s.shot?'Gaya ini membuat klip pendek 3–6 detik (cocok untuk hook atau sisipan). ':'';
+  $('assetLead').textContent=pre+`Untuk gaya "${s.n}". Tandai yang sudah Anda punya, minta Claude membuatkan yang bisa dibuat, atau lewati yang opsional.`;
+  const rows=[...s.a.map(id=>[id,1]),...s.o.map(id=>[id,0])];
+  if(!rows.some(r=>r[0]==='foto'))rows.push(['foto',0]);
+  $('assets').innerHTML=rows.map(([id,req])=>{const a=A[id],st=aState(id);
+    if(id==='referensi'&&!st.val&&S.refLink){st.val=S.refLink;st.mode='punya'}
+    if(id==='foto'&&!st.val&&C.imgPath){st.val=C.imgPath;st.mode='punya'}
+    const ph=a.kind==='path'?'lokasi file / folder, mis. D:\\konten\\file.mp4':'tulis di sini';
+    return `<div class="asset"><div><h4>${a.n}${req?'<span class="req">wajib</span>':'<span class="opt">opsional</span>'}</h4><p>${a.d}</p></div>
+    <div class="ctl"><div class="seg" data-a="${id}"><span data-m="punya" class="${st.mode==='punya'?'on':''}">Punya</span><span data-m="buat" class="${st.mode==='buat'?'on':''} ${a.make?'':'dis'}">Buatkan</span><span data-m="lewat" class="${st.mode==='lewat'?'on':''} ${req?'dis':''}">Lewati</span></div>
+    ${a.kind==='text'?`<textarea rows="2" data-av="${id}" placeholder="${ph}">${esc(st.val)}</textarea>`:`<input type="text" data-av="${id}" placeholder="${ph}" value="${esc(st.val)}">`}</div></div>`}).join('');
+  save()}
+$('assets').addEventListener('click',e=>{const m=e.target.closest('[data-m]');if(!m)return;const id=m.parentElement.dataset.a;const st=aState(id);st.mode=st.mode===m.dataset.m?'':m.dataset.m;save();renderAssets()});
+$('assets').addEventListener('input',e=>{const el=e.target.closest('[data-av]');if(!el)return;const st=aState(el.dataset.av);st.val=el.value;if(el.value&&!st.mode)st.mode='punya';save()});
+let warned='';
+$('to4').onclick=()=>{const s=style();const miss=s.a.filter(id=>{const st=aState(id);return !st.mode||(st.mode==='punya'&&!st.val)});const key=miss.join();
+  if(miss.length&&warned!==key){warned=key;$('assetWarn').innerHTML=`<div class="note">Aset wajib belum lengkap: <b>${miss.map(i=>esc(A[i].n)).join(', ')}</b>. Lengkapi dulu, atau klik "Lanjut" sekali lagi untuk tetap lanjut.</div>`;$('assetWarn').scrollIntoView({block:'center'});return}
+  $('assetWarn').innerHTML='';warned='';go(needSB()?4:5)};
+function assetLines(forSB){const s=style();const rows=[...s.a,...s.o,'foto'].filter((v,i,a)=>a.indexOf(v)===i);const out=[];
+  rows.forEach(id=>{const st=aState(id),a=A[id];if(!st.mode&&!st.val)return;if(st.mode==='lewat')return;
+    if(st.mode==='buat')out.push(`- ${a.n}: belum ada, ${forSB?'akan dibuat':'tolong buatkan'}`);else out.push(`- ${a.n}: ${st.val||'(ada)'}`)});return out}
+// ===================== langkah 4 =====================
+function refSummary(){const parts=[];Q.forEach(q=>{const v=(S.ans[q.id]||[]).map(x=>q.o.find(o=>o[0]===x)[1]);if(v.length)parts.push(`${q.t.toLowerCase()}: ${v.join(', ')}`)});if(S.refDesc.trim())parts.push(`ciri lain: ${S.refDesc.trim()}`);return parts}
+function renderSB(){const s=style();$('sbDur').value=S.sbDur;$('sbResult').value=S.sbResult;
+  const ref=refSummary();const al=assetLines(true);
+  let t=`Kamu adalah sutradara konten video pendek. Buatkan storyboard video ${S.fmt||'9:16 (TikTok / Reels / Shorts)'} berdurasi ${S.sbDur}.\n\n`;
+  t+=`Produk: ${C.name} dari ${C.brand}.\n`;if(C.info.trim())t+=`Keterangan produk (hanya pakai fakta ini): ${C.info.trim()}\n`;
+  t+=`\nGaya visual: ${s.n}${s.r?` — ${s.r}`:''}.\n`;
+  if(ref.length||S.refLink)t+=`\nVideo referensi yang ditiru${S.refLink?` (${S.refLink})`:''}:\n${ref.map(x=>'- '+x).join('\n')}\n`;
+  if(al.length)t+=`\nAset:\n${al.join('\n')}\n`;
+  t+=`\nFormat jawaban: tabel dengan kolom No | Detik (mulai–selesai) | Visual / adegan | Teks di layar (maks 7 kata) | Narasi VO | Suara / SFX | Aset yang dipakai.\n`;
+  t+=`Aturan: hook di 3 detik pertama, satu ide per adegan, adegan 1,5–4 detik, tutup dengan CTA. Jangan mengarang klaim manfaat atau angka yang tidak ada di keterangan produk. Bahasa Indonesia santai.\nSetelah tabel, tulis naskah VO lengkap dalam satu bagian terpisah.`;
+  $('sbPrompt').textContent=t}
+$('sbDur').onchange=()=>{S.sbDur=$('sbDur').value;save();renderSB()};
+$('sbResult').oninput=()=>{S.sbResult=$('sbResult').value;save()};
+$('sbCopy').onclick=()=>copy($('sbPrompt').textContent);
+// ===================== langkah 5 =====================
+function renderFinal(){const s=style();['fFmt','fDur','fOut','fNote'].forEach(id=>{const k={fFmt:'fmt',fDur:'dur',fOut:'out',fNote:'note'}[id];if(S[k])$(id).value=S[k]});$('fPolish').checked=S.polish;
+  const ref=refSummary();const al=assetLines(false);
+  let t=`/${s.skill}\nBuat video ${$('fFmt').value}, durasi ${$('fDur').value}, dengan gaya "${s.sub||s.n}".\n`;
+  if(S.refLink||ref.length){t+=`\nVideo referensi${S.refLink?`: ${S.refLink}`:''}\n${ref.map(x=>'- '+x).join('\n')}\nTiru gaya dan ritmenya, jangan menyalin adegan persis.\n`}
+  t+=`\nProduk: ${C.name} (brand ${C.brand}), warna utama ${C.color}.\n`;if(C.info.trim())t+=`Keterangan produk: ${C.info.trim()}\n`;
+  t+=`\nAset:\n${al.length?al.join('\n'):'- belum diisi, tanyakan dulu ke saya'}\n`;
+  if(needSB()){t+=S.sbResult.trim()?`\nStoryboard (ikuti urutan adegan dan naskahnya):\n${S.sbResult.trim()}\n`:`\nStoryboard: belum ada, susun dulu dan tunjukkan ke saya sebelum membuat video.\n`}
+  if($('fNote').value.trim())t+=`\nCatatan: ${$('fNote').value.trim()}\n`;
+  t+=`\nAturan: jangan membuat klaim manfaat atau angka yang tidak ada di bahan. Tunjukkan pratinjau beberapa frame sebelum render penuh.`;
+  if($('fPolish').checked&&!s.shot)t+=`\nSetelah render, rapikan dan cek kualitas dengan /make-a-video-9-16.`;
+  if($('fOut').value.trim())t+=`\nSimpan hasil ke: ${$('fOut').value.trim()}`;
+  $('final').textContent=t}
+['fFmt','fDur','fOut','fNote','fPolish'].forEach(id=>$(id).addEventListener('input',()=>{S.fmt=$('fFmt').value;S.dur=$('fDur').value;S.out=$('fOut').value;S.note=$('fNote').value;S.polish=$('fPolish').checked;save();renderFinal()}));
+$('finCopy').onclick=()=>copy($('final').textContent);
+let resetArmed=false;
+$('reset').onclick=()=>{if(!resetArmed){resetArmed=true;$('reset').textContent='Klik lagi untuk menghapus isian';setTimeout(()=>{resetArmed=false;$('reset').textContent='Mulai baru'},3000);return}LS.del('studio_flow');location.reload()};
+$('back5').onclick=()=>go(needSB()?4:3);
+// ===================== semua gaya =====================
+const GAL=[['g1','Galeri 1','galeri-1.html'],['g2','Galeri 2','galeri-2.html'],['sheet','Style sheet asli skill','']];
+function gal(k){$('galChips').innerHTML=GAL.map(g=>`<span class="chip ${g[0]===k?'on':''}" data-g="${g[0]}">${g[1]}</span>`).join('');
+  if(k==='sheet'){const sh=['inside-out','tall-tale','paper-atlas','night-file','stick-story','deep-dive','nalarka-contoh'];$('galBox').innerHTML=`<div class="sheets">${sh.map(s=>`<a href="assets/style-sheet/${s}.png" target="_blank"><img src="assets/style-sheet/${s}.png" loading="lazy"><span>${s}</span></a>`).join('')}</div>`}
+  else $('galBox').innerHTML=`<iframe src="${GAL.find(g=>g[0]===k)[2]}"></iframe>`}
+$('galChips').onclick=e=>{const c=e.target.closest('[data-g]');if(c)gal(c.dataset.g)};
+$('views').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;document.querySelectorAll('#views button').forEach(x=>x.classList.toggle('on',x===b));$('flow').style.display=b.dataset.v==='flow'?'':'none';$('gal').style.display=b.dataset.v==='gal'?'':'none';if(b.dataset.v==='gal'&&!$('galBox').innerHTML)gal('g1')};
+// ===================== pengaturan produk =====================
+function renderProd(){$('prodName').textContent=C.name;$('prodDot').style.background=C.img?`#fff url(${C.img}) center/contain no-repeat`:C.color}
+function openDrawer(){$('cName').value=C.name;$('cBrand').value=C.brand;$('cInfo').value=C.info;$('cColor').value=C.color;$('cImgPath').value=C.imgPath;$('cImgPrev').src=C.img||'';$('drawer').classList.add('on')}
+$('prodBtn').onclick=openDrawer;$('cClose').onclick=()=>$('drawer').classList.remove('on');
+$('drawer').onclick=e=>{if(e.target.id==='drawer')$('drawer').classList.remove('on')};
+let pendingImg=null;
+$('cImg').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const m=700,s=Math.min(1,m/Math.max(im.width,im.height));const k=document.createElement('canvas');k.width=im.width*s;k.height=im.height*s;k.getContext('2d').drawImage(im,0,0,k.width,k.height);pendingImg=k.toDataURL('image/png');$('cImgPrev').src=pendingImg};im.src=r.result};r.readAsDataURL(f)};
+$('cImgDel').onclick=()=>{pendingImg='';$('cImgPrev').removeAttribute('src')};
+$('cSave').onclick=()=>{C.name=$('cName').value.trim()||'Produk Anda';C.brand=$('cBrand').value.trim()||'Brand Anda';C.info=$('cInfo').value;C.color=$('cColor').value;C.imgPath=$('cImgPath').value.trim();if(pendingImg!==null)C.img=pendingImg;pendingImg=null;
+  if(!LS.set('studio_cfg',C)){toast('Foto terlalu besar untuk disimpan. Coba foto yang lebih kecil.');return}
+  renderProd();$('drawer').classList.remove('on');document.querySelectorAll('iframe').forEach(f=>{try{f.contentWindow.location.reload()}catch(e){f.src=f.src}});toast('Produk disimpan');if(S.step===4)renderSB();if(S.step===5)renderFinal()};
+// ===================== start =====================
+renderQs();$('refLink').value=S.refLink;$('refDesc').value=S.refDesc;renderProd();go(S.step||1);
+</script>
+</body>
+</html>
